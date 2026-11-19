@@ -2,10 +2,9 @@
 
 from __future__ import annotations
 
-from abc import ABC, abstractmethod
 from collections.abc import Mapping, Sequence
 from enum import StrEnum
-from typing import TYPE_CHECKING, Annotated, Literal
+from typing import TYPE_CHECKING, Annotated, Literal, Protocol
 
 import numpy as np
 from numpy.typing import NDArray
@@ -70,10 +69,9 @@ SpawnMethodConfig = Annotated[
 ]
 
 
-class SpawnStrategy(ABC):
-    """Abstract base class for object spawning strategies."""
+class SpawnStrategy(Protocol):
+    """Protocol for object spawning strategies."""
 
-    @abstractmethod
     def spawn_obstacles(
         self,
         num_obstacles: int,
@@ -85,6 +83,7 @@ class SpawnStrategy(ABC):
         obstacle_configs: Sequence[ObjConfig] | None = None,
     ) -> list[Position]:
         """Generate obstacle positions."""
+        ...
 
 
 class PathGaussianSpawnStrategy(SpawnStrategy):
@@ -110,7 +109,10 @@ class PathGaussianSpawnStrategy(SpawnStrategy):
         if scenario.config is None:
             raise ValueError("Scenario config must not be None.")
         if self.topology is None:
-            self.topology = RoomTopology(scenario.config.spawn_config.doorways)
+            self.topology = RoomTopology(
+                scenario.config.spawn_config.doorways,
+                env_name=scenario.env_name,
+            )
 
         # Get relevant path segments.
         if agent_pos is None and self.config.include_agent_paths:

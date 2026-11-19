@@ -8,7 +8,12 @@ from numpy.typing import NDArray
 from pydantic import BaseModel
 
 from contgrid.contgrid import DEFAULT_RENDER_CONFIG, BaseGymEnv, RenderConfig
-from contgrid.core import DEFAULT_ACTION_CONFIG, ActionModeConfig, Grid, WorldConfig
+from contgrid.core import (
+    DEFAULT_ACTION_CONFIG,
+    ActionModeConfig,
+    Grid,
+    WorldConfig,
+)
 
 from .scenario import RoomsScenario, RoomsScenarioConfig
 
@@ -44,8 +49,7 @@ class RoomsEnvConfig(BaseModel):
 
 
 class RoomsEnv(BaseGymEnv[dict[str, NDArray], NDArray, RoomsScenarioConfig]):
-    """
-    Continuous Grid World with Rooms Environment
+    """Continuous Grid World with Rooms Environment.
 
     This environment is a continuous 2D grid world where an agent must navigate
     through rooms to reach a goal while avoiding obstacles like lava and holes.
@@ -84,8 +88,6 @@ class RoomsEnv(BaseGymEnv[dict[str, NDArray], NDArray, RoomsScenarioConfig]):
         - Max episode steps reached
     """
 
-    metadata = {"render_modes": ["human", "rgb_array"], "render_fps": 10}
-
     def __init__(
         self,
         scenario_config: RoomsScenarioConfig = DEFAULT_ROOMS_SCENARIO_CONFIG,
@@ -102,7 +104,9 @@ class RoomsEnv(BaseGymEnv[dict[str, NDArray], NDArray, RoomsScenarioConfig]):
         if isinstance(render_config, dict):
             render_config = RenderConfig(**render_config)
 
-        scenario = RoomsScenario(scenario_config, world_config)
+        scenario = RoomsScenario(
+            scenario_config, world_config, env_name="contgrid/Rooms-v0"
+        )
         super().__init__(
             scenario,
             render_config=render_config,
@@ -133,7 +137,7 @@ class RoomsEnv(BaseGymEnv[dict[str, NDArray], NDArray, RoomsScenarioConfig]):
         if format == "json":
             output.write_text(json_dump, encoding="utf-8")
         else:
-            # Use JSON dump to preserve field order, then convert to YAML
+            # Use JSON dump to preserve field order, then convert to YAML.
             json_dict: dict[str, Any] = yaml.safe_load(json_dump)
             yaml_text = yaml.dump(json_dict, sort_keys=False, indent=indent)
             output.write_text(yaml_text, encoding="utf-8")

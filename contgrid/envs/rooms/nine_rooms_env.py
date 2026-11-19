@@ -1,4 +1,4 @@
-"""NineRoomsEnv implementation — a 3×3 room variant of RoomsEnv."""
+"""NineRoomsEnv implementation — a 3x3 room variant of RoomsEnv."""
 
 from pathlib import Path
 from typing import Any, Literal
@@ -8,12 +8,17 @@ from numpy.typing import NDArray
 from pydantic import BaseModel
 
 from contgrid.contgrid import DEFAULT_RENDER_CONFIG, BaseGymEnv, RenderConfig
-from contgrid.core import DEFAULT_ACTION_CONFIG, ActionModeConfig, Grid, WorldConfig
+from contgrid.core import (
+    DEFAULT_ACTION_CONFIG,
+    ActionModeConfig,
+    Grid,
+    WorldConfig,
+)
 
 from .configs import ObjConfig, RoomsScenarioConfig, SpawnConfig
 from .scenario import RoomsScenario
 
-# ── Default configs for 9-room layout ────────────────────────────────────────
+# ── Default configs for 9-room layout ───────────────────
 
 DEFAULT_NINE_ROOMS_SCENARIO_CONFIG = RoomsScenarioConfig(
     spawn_config=SpawnConfig(
@@ -21,45 +26,117 @@ DEFAULT_NINE_ROOMS_SCENARIO_CONFIG = RoomsScenarioConfig(
         goal=ObjConfig(pos=(15, 15), reward=1.0, absorbing=False),
         lavas=[
             # 2 lavas per room (18 total)
-            ObjConfig(pos=(3, 15), reward=-1.0, absorbing=False, room="top_left"),
-            ObjConfig(pos=(4, 16), reward=-1.0, absorbing=False, room="top_left"),
-            ObjConfig(pos=(9, 15), reward=-1.0, absorbing=False, room="top_center"),
-            ObjConfig(pos=(8, 14), reward=0.0, absorbing=False, room="top_center"),
-            ObjConfig(pos=(14, 14), reward=0.0, absorbing=False, room="top_right"),
-            ObjConfig(pos=(16, 16), reward=-1.0, absorbing=False, room="top_right"),
-            ObjConfig(pos=(3, 9), reward=-1.0, absorbing=False, room="middle_left"),
-            ObjConfig(pos=(2, 8), reward=0.0, absorbing=False, room="middle_left"),
-            ObjConfig(pos=(9, 9), reward=-1.0, absorbing=False, room="middle_center"),
-            ObjConfig(pos=(10, 10), reward=-1.0, absorbing=False, room="middle_center"),
-            ObjConfig(pos=(15, 9), reward=-1.0, absorbing=False, room="middle_right"),
-            ObjConfig(pos=(14, 8), reward=0.0, absorbing=False, room="middle_right"),
-            ObjConfig(pos=(3, 3), reward=-1.0, absorbing=False, room="bottom_left"),
-            ObjConfig(pos=(2, 2), reward=0.0, absorbing=False, room="bottom_left"),
-            ObjConfig(pos=(9, 3), reward=-1.0, absorbing=False, room="bottom_center"),
-            ObjConfig(pos=(8, 2), reward=0.0, absorbing=False, room="bottom_center"),
-            ObjConfig(pos=(15, 3), reward=-1.0, absorbing=False, room="bottom_right"),
-            ObjConfig(pos=(14, 2), reward=0.0, absorbing=False, room="bottom_right"),
+            ObjConfig(
+                pos=(3, 15), reward=-1.0, absorbing=False, room="top_left"
+            ),
+            ObjConfig(
+                pos=(4, 16), reward=-1.0, absorbing=False, room="top_left"
+            ),
+            ObjConfig(
+                pos=(9, 15), reward=-1.0, absorbing=False, room="top_center"
+            ),
+            ObjConfig(
+                pos=(8, 14), reward=0.0, absorbing=False, room="top_center"
+            ),
+            ObjConfig(
+                pos=(14, 14), reward=0.0, absorbing=False, room="top_right"
+            ),
+            ObjConfig(
+                pos=(16, 16), reward=-1.0, absorbing=False, room="top_right"
+            ),
+            ObjConfig(
+                pos=(3, 9), reward=-1.0, absorbing=False, room="middle_left"
+            ),
+            ObjConfig(
+                pos=(2, 8), reward=0.0, absorbing=False, room="middle_left"
+            ),
+            ObjConfig(
+                pos=(9, 9), reward=-1.0, absorbing=False, room="middle_center"
+            ),
+            ObjConfig(
+                pos=(10, 10), reward=-1.0, absorbing=False, room="middle_center"
+            ),
+            ObjConfig(
+                pos=(15, 9), reward=-1.0, absorbing=False, room="middle_right"
+            ),
+            ObjConfig(
+                pos=(14, 8), reward=0.0, absorbing=False, room="middle_right"
+            ),
+            ObjConfig(
+                pos=(3, 3), reward=-1.0, absorbing=False, room="bottom_left"
+            ),
+            ObjConfig(
+                pos=(2, 2), reward=0.0, absorbing=False, room="bottom_left"
+            ),
+            ObjConfig(
+                pos=(9, 3), reward=-1.0, absorbing=False, room="bottom_center"
+            ),
+            ObjConfig(
+                pos=(8, 2), reward=0.0, absorbing=False, room="bottom_center"
+            ),
+            ObjConfig(
+                pos=(15, 3), reward=-1.0, absorbing=False, room="bottom_right"
+            ),
+            ObjConfig(
+                pos=(14, 2), reward=0.0, absorbing=False, room="bottom_right"
+            ),
         ],
         holes=[
             # 2 holes per room (18 total)
-            ObjConfig(pos=(4, 15), reward=-1.0, absorbing=False, room="top_left"),
-            ObjConfig(pos=(3, 14), reward=0.0, absorbing=False, room="top_left"),
-            ObjConfig(pos=(10, 15), reward=-1.0, absorbing=False, room="top_center"),
-            ObjConfig(pos=(9, 14), reward=0.0, absorbing=False, room="top_center"),
-            ObjConfig(pos=(14, 15), reward=-1.0, absorbing=False, room="top_right"),
-            ObjConfig(pos=(15, 14), reward=0.0, absorbing=False, room="top_right"),
-            ObjConfig(pos=(4, 9), reward=-1.0, absorbing=False, room="middle_left"),
-            ObjConfig(pos=(3, 8), reward=0.0, absorbing=False, room="middle_left"),
-            ObjConfig(pos=(8, 8), reward=-1.0, absorbing=False, room="middle_center"),
-            ObjConfig(pos=(10, 8), reward=-1.0, absorbing=False, room="middle_center"),
-            ObjConfig(pos=(14, 9), reward=-1.0, absorbing=False, room="middle_right"),
-            ObjConfig(pos=(15, 8), reward=0.0, absorbing=False, room="middle_right"),
-            ObjConfig(pos=(4, 3), reward=-1.0, absorbing=False, room="bottom_left"),
-            ObjConfig(pos=(3, 2), reward=0.0, absorbing=False, room="bottom_left"),
-            ObjConfig(pos=(10, 3), reward=-1.0, absorbing=False, room="bottom_center"),
-            ObjConfig(pos=(9, 2), reward=0.0, absorbing=False, room="bottom_center"),
-            ObjConfig(pos=(14, 3), reward=-1.0, absorbing=False, room="bottom_right"),
-            ObjConfig(pos=(15, 2), reward=0.0, absorbing=False, room="bottom_right"),
+            ObjConfig(
+                pos=(4, 15), reward=-1.0, absorbing=False, room="top_left"
+            ),
+            ObjConfig(
+                pos=(3, 14), reward=0.0, absorbing=False, room="top_left"
+            ),
+            ObjConfig(
+                pos=(10, 15), reward=-1.0, absorbing=False, room="top_center"
+            ),
+            ObjConfig(
+                pos=(9, 14), reward=0.0, absorbing=False, room="top_center"
+            ),
+            ObjConfig(
+                pos=(14, 15), reward=-1.0, absorbing=False, room="top_right"
+            ),
+            ObjConfig(
+                pos=(15, 14), reward=0.0, absorbing=False, room="top_right"
+            ),
+            ObjConfig(
+                pos=(4, 9), reward=-1.0, absorbing=False, room="middle_left"
+            ),
+            ObjConfig(
+                pos=(3, 8), reward=0.0, absorbing=False, room="middle_left"
+            ),
+            ObjConfig(
+                pos=(8, 8), reward=-1.0, absorbing=False, room="middle_center"
+            ),
+            ObjConfig(
+                pos=(10, 8), reward=-1.0, absorbing=False, room="middle_center"
+            ),
+            ObjConfig(
+                pos=(14, 9), reward=-1.0, absorbing=False, room="middle_right"
+            ),
+            ObjConfig(
+                pos=(15, 8), reward=0.0, absorbing=False, room="middle_right"
+            ),
+            ObjConfig(
+                pos=(4, 3), reward=-1.0, absorbing=False, room="bottom_left"
+            ),
+            ObjConfig(
+                pos=(3, 2), reward=0.0, absorbing=False, room="bottom_left"
+            ),
+            ObjConfig(
+                pos=(10, 3), reward=-1.0, absorbing=False, room="bottom_center"
+            ),
+            ObjConfig(
+                pos=(9, 2), reward=0.0, absorbing=False, room="bottom_center"
+            ),
+            ObjConfig(
+                pos=(14, 3), reward=-1.0, absorbing=False, room="bottom_right"
+            ),
+            ObjConfig(
+                pos=(15, 2), reward=0.0, absorbing=False, room="bottom_right"
+            ),
         ],
         doorways={
             # Horizontal doorways (gaps in vertical walls at col 6 and col 12)
@@ -116,15 +193,16 @@ class NineRoomsEnvConfig(BaseModel):
     render_config: RenderConfig = DEFAULT_RENDER_CONFIG
 
 
-class NineRoomsEnv(BaseGymEnv[dict[str, NDArray], NDArray, RoomsScenarioConfig]):
-    """
-    Continuous Grid World with Nine Rooms Environment
+class NineRoomsEnv(
+    BaseGymEnv[dict[str, NDArray], NDArray, RoomsScenarioConfig]
+):
+    """Continuous Grid World with Nine Rooms Environment.
 
-    This environment is a continuous 2D grid world arranged as a 3×3 grid of
+    This environment is a continuous 2D grid world arranged as a 3x3 grid of
     rooms. An agent must navigate through rooms via doorways to reach a goal
     while avoiding obstacles like lava and holes.
 
-    Room layout (3×3):
+    Room layout (3x3):
         top_left    | top_center    | top_right
         middle_left | middle_center | middle_right
         bottom_left | bottom_center | bottom_right
@@ -170,11 +248,11 @@ class NineRoomsEnv(BaseGymEnv[dict[str, NDArray], NDArray, RoomsScenarioConfig])
         - Max episode steps reached
     """
 
-    metadata = {"render_modes": ["human", "rgb_array"], "render_fps": 10}
-
     def __init__(
         self,
-        scenario_config: RoomsScenarioConfig = DEFAULT_NINE_ROOMS_SCENARIO_CONFIG,
+        scenario_config: (
+            RoomsScenarioConfig
+        ) = DEFAULT_NINE_ROOMS_SCENARIO_CONFIG,
         world_config: WorldConfig = DEFAULT_NINE_ROOMS_WORLD_CONFIG,
         render_config: RenderConfig = DEFAULT_RENDER_CONFIG,
         render_mode: str | None = None,
@@ -188,7 +266,9 @@ class NineRoomsEnv(BaseGymEnv[dict[str, NDArray], NDArray, RoomsScenarioConfig])
         if isinstance(render_config, dict):
             render_config = RenderConfig(**render_config)
 
-        scenario = RoomsScenario(scenario_config, world_config)
+        scenario = RoomsScenario(
+            scenario_config, world_config, env_name="contgrid/NineRooms-v0"
+        )
         super().__init__(
             scenario,
             render_config=render_config,

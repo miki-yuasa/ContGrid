@@ -1,23 +1,30 @@
+"""Gymnasium environment packages for ContGrid."""
+
 from .prey_pred import (
     PreyPredEnv,
     PreyPredEnvConfig,
     PreyPredScenario,
     PreyPredScenarioConfig,
 )
-from .rooms import RoomsEnv, RoomsScenario, RoomsScenarioConfig
+from .rooms import (
+    NineRoomsEnv,
+    RoomsEnv,
+    RoomsScenario,
+    RoomsScenarioConfig,
+    SixRoomsEnv,
+)
 from .zone import ZoneEnv, ZoneScenario, ZoneScenarioConfig
 
 __all__ = [
-    # PreyPred environment
+    "NineRoomsEnv",
     "PreyPredEnv",
     "PreyPredEnvConfig",
     "PreyPredScenario",
     "PreyPredScenarioConfig",
-    # Rooms environment
     "RoomsEnv",
     "RoomsScenario",
     "RoomsScenarioConfig",
-    # Zone environment
+    "SixRoomsEnv",
     "ZoneEnv",
     "ZoneScenario",
     "ZoneScenarioConfig",

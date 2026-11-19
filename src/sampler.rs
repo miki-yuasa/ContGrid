@@ -97,7 +97,7 @@ pub fn sample_path_gaussian(
 
     let mut rng = StdRng::seed_from_u64(seed);
     let normal_dist = if gaussian_std > 0.0 {
-        Normal::new(0.0, gaussian_std).ok()
+        Normal::new(0.0, 1.0).ok()
     } else {
         None
     };

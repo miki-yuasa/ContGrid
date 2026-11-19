@@ -1,3 +1,5 @@
+"""ContGrid continuous grid-world environments package."""
+
 import gymnasium as gym
 
 from .contgrid import (
@@ -44,13 +46,18 @@ __all__ = [
     "WorldConfig",
 ]
 
-# Register custom gymnasium environments
+# Register custom gymnasium environments.
 
-### Rooms Environment ###
+### Rooms Environment ###.
 gym.register(
     id="contgrid/Rooms-v0",
     entry_point="contgrid.envs.rooms:RoomsEnv",
     max_episode_steps=250,
+)
+gym.register(
+    id="contgrid/SixRooms-v0",
+    entry_point="contgrid.envs.rooms:SixRoomsEnv",
+    max_episode_steps=350,
 )
 gym.register(
     id="contgrid/NineRooms-v0",
@@ -59,7 +66,7 @@ gym.register(
 )
 
 
-### Zone Environment ###
+### Zone Environment ###.
 gym.register(
     id="contgrid/Zone-v0",
     entry_point="contgrid.envs.zone:ZoneEnv",
@@ -67,7 +74,7 @@ gym.register(
 )
 
 
-### Prey-Predator Environment ###
+### Prey-Predator Environment ###.
 gym.register(
     id="contgrid/PreyPred-v0",
     entry_point="contgrid.envs.prey_pred:PreyPredEnv",

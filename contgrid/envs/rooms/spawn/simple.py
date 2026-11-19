@@ -98,7 +98,10 @@ class UniformRandomSpawnStrategy:
         if scenario.config is None:
             raise ValueError("Scenario config must not be None.")
         if self.topology is None:
-            self.topology = RoomTopology(scenario.config.spawn_config.doorways)
+            self.topology = RoomTopology(
+                scenario.config.spawn_config.doorways,
+                env_name=scenario.env_name,
+            )
 
         sc = scenario.config.spawn_config
         r = sc.lava_size if obstacle_type == "lava" else sc.hole_size

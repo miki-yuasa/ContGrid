@@ -1,4 +1,4 @@
-"""Rooms environment - a continuous grid world with multiple rooms and doorways."""
+"""Rooms environment — continuous grid world with rooms and doorways."""
 
 from .configs import (
     ObjConfig,
@@ -20,6 +20,12 @@ from .nine_rooms_env import (
     NineRoomsEnvConfig,
 )
 from .scenario import RoomsScenario
+from .six_rooms_env import (
+    DEFAULT_SIX_ROOMS_SCENARIO_CONFIG,
+    DEFAULT_SIX_ROOMS_WORLD_CONFIG,
+    SixRoomsEnv,
+    SixRoomsEnvConfig,
+)
 from .spawn import (
     FixedSpawnConfig,
     FixedSpawnStrategy,
@@ -33,35 +39,33 @@ from .spawn import (
 from .topology import LineSegment, RoomTopology, get_relevant_path_segments
 
 __all__ = [
-    # Config classes
+    "DEFAULT_NINE_ROOMS_SCENARIO_CONFIG",
+    "DEFAULT_NINE_ROOMS_WORLD_CONFIG",
+    "DEFAULT_ROOMS_SCENARIO_CONFIG",
+    "DEFAULT_SIX_ROOMS_SCENARIO_CONFIG",
+    "DEFAULT_SIX_ROOMS_WORLD_CONFIG",
+    "DEFAULT_WORLD_CONFIG",
     "FixedSpawnConfig",
+    "FixedSpawnStrategy",
+    "LineSegment",
+    "NineRoomsEnv",
+    "NineRoomsEnvConfig",
     "ObjConfig",
     "ObservationConfig",
     "PathGaussianConfig",
+    "PathGaussianSpawnStrategy",
     "RewardConfig",
-    "RoomsScenarioConfig",
-    "SpawnConfig",
-    "SpawnMode",
-    "UniformRandomConfig",
-    # Environment (4-room)
+    "RoomTopology",
     "RoomsEnv",
     "RoomsEnvConfig",
-    "DEFAULT_ROOMS_SCENARIO_CONFIG",
-    "DEFAULT_WORLD_CONFIG",
-    # Environment (9-room)
-    "NineRoomsEnv",
-    "NineRoomsEnvConfig",
-    "DEFAULT_NINE_ROOMS_SCENARIO_CONFIG",
-    "DEFAULT_NINE_ROOMS_WORLD_CONFIG",
-    # Scenario
     "RoomsScenario",
-    # Spawn strategies
+    "RoomsScenarioConfig",
+    "SixRoomsEnv",
+    "SixRoomsEnvConfig",
+    "SpawnConfig",
+    "SpawnMode",
     "SpawnStrategy",
-    "FixedSpawnStrategy",
-    "PathGaussianSpawnStrategy",
+    "UniformRandomConfig",
     "UniformRandomSpawnStrategy",
-    # Topology
-    "LineSegment",
-    "RoomTopology",
     "get_relevant_path_segments",
 ]
