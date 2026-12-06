@@ -133,6 +133,11 @@ class CircularOrbitTrajectory(BaseTrajectory):
             * self.sign
             * np.array([-math.sin(theta), math.cos(theta)], dtype=np.float64)
         )
+        if (
+            self.config.orbit_center == "partner_entity"
+            and self.partner_entity is not None
+        ):
+            vel = vel + self.partner_entity.state.vel
         return pos, vel
 
     def get_path_waypoints(self, num_points: int = 100) -> list[Position]:

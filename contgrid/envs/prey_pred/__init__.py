@@ -19,11 +19,19 @@ from .configs import (
     TaskConfig,
     TrajectoryConfig,
     UnorderedTaskConfig,
+    get_default_four_regions,
 )
 from .env import PreyPredEnv, PreyPredEnvConfig
 from .observations import PreyPredInfo, PreyPredObs
 from .renderer import PreyPredRenderer
 from .scenario import PreyPredScenario
+from .six_region_env import (
+    DEFAULT_SIX_REGION_SCENARIO_CONFIG,
+    DEFAULT_SIX_REGION_WORLD_CONFIG,
+    PreyPred6Env,
+    PreyPred6EnvConfig,
+    get_default_six_regions,
+)
 from .trajectories import (
     BaseTrajectory,
     CircularOrbitTrajectory,
@@ -38,6 +46,8 @@ from .utils import TrajectoryRenderItem
 __all__ = [
     "DEFAULT_ACTION_CONFIG",
     "DEFAULT_SCENARIO_CONFIG",
+    "DEFAULT_SIX_REGION_SCENARIO_CONFIG",
+    "DEFAULT_SIX_REGION_WORLD_CONFIG",
     "DEFAULT_WORLD_CONFIG",
     "AgentSpawnConfig",
     "BaseTaskConfig",
@@ -50,6 +60,8 @@ __all__ = [
     "LissajousTrajectory",
     "LissajousTrajectoryConfig",
     "OrderedTaskConfig",
+    "PreyPred6Env",
+    "PreyPred6EnvConfig",
     "PreyPredEnv",
     "PreyPredEnvConfig",
     "PreyPredInfo",
@@ -68,4 +80,6 @@ __all__ = [
     "UnorderedTaskConfig",
     "WaypointPatrolTrajectory",
     "create_trajectory",
+    "get_default_four_regions",
+    "get_default_six_regions",
 ]

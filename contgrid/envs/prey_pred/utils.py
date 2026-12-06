@@ -32,14 +32,18 @@ PREY_COLORS: list[Color] = [
     Color.SKY_BLUE,
     Color.YELLOW,
     Color.PURPLE,
+    Color.BLUE,
+    Color.LIGHT_GREY,
 ]
 PRED_COLORS: list[Color] = [
     Color.RED,
     Color.PINK,
     Color.GREY,
     Color.ORANGE,
+    Color.BROWN,
+    Color.DARK_GREY,
 ]
-PRED_HATCHES: list[str] = ["///", "\\\\\\", "xxx", "..."]
+PRED_HATCHES: list[str] = ["///", "\\\\\\", "xxx", "...", "+++", "ooo"]
 
 
 class TrajectoryRenderItem(BaseModel):
@@ -77,7 +81,7 @@ def build_region_entities(
         shape=EntityShape.CIRCLE,
         collide=False,
         movable=False,
-        color=PREY_COLORS[rid % 4].name,
+        color=PREY_COLORS[rid % len(PREY_COLORS)].name,
         state=EntityState(pos=np.array(p_pos, dtype=np.float64)),
     )
 
@@ -100,8 +104,8 @@ def build_region_entities(
         shape=EntityShape.CIRCLE,
         collide=False,
         movable=False,
-        color=PRED_COLORS[rid % 4].name,
-        hatch=PRED_HATCHES[rid % 4],
+        color=PRED_COLORS[rid % len(PRED_COLORS)].name,
+        hatch=PRED_HATCHES[rid % len(PRED_HATCHES)],
         state=EntityState(pos=np.array(q_pos, dtype=np.float64)),
     )
     return prey, p_traj, pred, q_traj
@@ -159,25 +163,47 @@ def enforce_bounds_and_clearance(
     return p_pos, q_pos
 
 
+def _is_in_padded_region(
+    cx: float,
+    cy: float,
+    regions: Sequence[RegionEntityConfig],
+    pad: float = 0.5,
+) -> bool:
+    """Return whether (cx, cy) lies inside any padded region bounding box."""
+    return any(
+        (r.bounds[0] - pad) <= cx <= (r.bounds[1] + pad)
+        and (r.bounds[2] - pad) <= cy <= (r.bounds[3] + pad)
+        for r in regions
+    )
+
+
 def sample_neutral_corridor(
     world: World,
     agent_size: float,
     np_random: np.random.Generator,
     max_attempts: int = 200,
+    regions: Sequence[RegionEntityConfig] = (),
 ) -> Position:
-    """Sample a valid collision-free spawn position in the central neutral corridors.
+    """Sample a valid collision-free spawn position in the neutral corridors.
 
     Args:
         world: ContGrid world instance.
         agent_size: Radius of the agent.
         np_random: Random number generator.
         max_attempts: Maximum rejection sampling attempts.
+        regions: Optional region configurations defining excluded padded boxes.
 
     Returns:
         (x, y) coordinates for agent spawn.
     """
+    wl = world.grid.wall_limits
     for _ in range(max_attempts):
-        if np_random.uniform() < 0.5:
+        if regions:
+            cx = float(np_random.uniform(2.5, wl.max_x - 3.0))
+            cy = float(np_random.uniform(2.5, wl.max_y - 3.0))
+            if _is_in_padded_region(cx, cy, regions):
+                continue
+        elif np_random.uniform() < 0.5:
             cx = float(np_random.uniform(6.0, 8.0))
             cy = float(np_random.uniform(2.5, 11.5))
         else:
@@ -235,11 +261,14 @@ def resolve_agent_spawn_pos(
     cfg: AgentSpawnConfig,
     entities: Sequence[Entity],
     np_random: np.random.Generator,
+    regions: Sequence[RegionEntityConfig] = (),
 ) -> Position:
     """Resolve initial agent spawn position based on the configured mode."""
     match cfg.mode:
         case "neutral_corridor":
-            return sample_neutral_corridor(world, agent_size, np_random)
+            return sample_neutral_corridor(
+                world, agent_size, np_random, regions=regions
+            )
         case "random":
             return sample_random_agent_pos(
                 world, agent_size, entities, np_random, min_clearance=cfg.min_clearance

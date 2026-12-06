@@ -110,7 +110,7 @@ class RegionEntityConfig(BaseModel):
     min_clearance: float = 0.2
 
 
-def _get_default_regions() -> list[RegionEntityConfig]:
+def get_default_four_regions() -> list[RegionEntityConfig]:
     """Build the standard default 4-region configurations."""
     return [
         RegionEntityConfig(
@@ -268,7 +268,7 @@ class PreyPredScenarioConfig(BaseModel):
 
     agent_spawn: AgentSpawnConfig = Field(default_factory=AgentSpawnConfig)
     regions: list[RegionEntityConfig] = Field(
-        default_factory=_get_default_regions
+        default_factory=get_default_four_regions
     )
     task: TaskConfig = Field(default_factory=UnorderedTaskConfig)
     render_options: PreyPredRenderConfig = Field(

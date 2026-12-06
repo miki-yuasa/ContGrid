@@ -95,9 +95,9 @@ class PreyPredRenderer(Renderer):
         # 3. Draw HUD if enabled
         if opts.show_hud:
             counts = self.scenario.prey_capture_counts
+            counts_str = ",".join(str(int(c)) for c in counts)
             hud_text = (
-                f"t={self.scenario.sim_time:.1f}s | "
-                f"Captures: [{counts[0]},{counts[1]},{counts[2]},{counts[3]}]"
+                f"t={self.scenario.sim_time:.1f}s | Captures: [{counts_str}]"
             )
             ax.text(
                 0.5,

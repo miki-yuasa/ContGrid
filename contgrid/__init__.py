@@ -80,3 +80,8 @@ gym.register(
     entry_point="contgrid.envs.prey_pred:PreyPredEnv",
     max_episode_steps=300,
 )
+gym.register(
+    id="contgrid/PreyPred6-v0",
+    entry_point="contgrid.envs.prey_pred:PreyPred6Env",
+    max_episode_steps=450,
+)

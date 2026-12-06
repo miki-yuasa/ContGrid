@@ -62,10 +62,11 @@ class PreyPredScenario(
         self.wall_bounds: NDArray[np.float64] = np.zeros(
             (0, 4), dtype=np.float64
         )
+        num_regions = len(config.regions)
         self.prey_capture_counts: NDArray[np.int32] = np.zeros(
-            4, dtype=np.int32
+            num_regions, dtype=np.int32
         )
-        self.prey_was_inside: list[bool] = [False] * 4
+        self.prey_was_inside: list[bool] = [False] * num_regions
         self.current_subtask_idx: int = 0
         self.is_success: bool = False
         self.predator_collisions: int = 0
@@ -119,10 +120,12 @@ class PreyPredScenario(
             self.trajectory_items.extend(
                 [
                     TrajectoryRenderItem(
-                        trajectory=p_traj, color=PREY_COLORS[rid % 4]
+                        trajectory=p_traj,
+                        color=PREY_COLORS[rid % len(PREY_COLORS)],
                     ),
                     TrajectoryRenderItem(
-                        trajectory=q_traj, color=PRED_COLORS[rid % 4]
+                        trajectory=q_traj,
+                        color=PRED_COLORS[rid % len(PRED_COLORS)],
                     ),
                 ]
             )
@@ -140,6 +143,7 @@ class PreyPredScenario(
             self.config.agent_spawn,
             self.preys + self.predators,
             np_random,
+            regions=self.config.regions,
         )
 
         agent.state.pos = np.array(pos, dtype=np.float64)
@@ -170,6 +174,7 @@ class PreyPredScenario(
             strict=True,
         ):
             p_pos, p_vel = p_traj.get_state(t)
+            prey.state.pos, prey.state.vel = p_pos, p_vel
             q_pos, q_vel = q_traj.get_state(t)
             p_mov = not isinstance(
                 reg.prey.trajectory, StationaryTrajectoryConfig

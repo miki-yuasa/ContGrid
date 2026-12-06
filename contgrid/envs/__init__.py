@@ -1,6 +1,7 @@
 """Gymnasium environment packages for ContGrid."""
 
 from .prey_pred import (
+    PreyPred6Env,
     PreyPredEnv,
     PreyPredEnvConfig,
     PreyPredScenario,
@@ -17,6 +18,7 @@ from .zone import ZoneEnv, ZoneScenario, ZoneScenarioConfig
 
 __all__ = [
     "NineRoomsEnv",
+    "PreyPred6Env",
     "PreyPredEnv",
     "PreyPredEnvConfig",
     "PreyPredScenario",
