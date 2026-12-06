@@ -188,7 +188,7 @@ class TestPreyPred6Env(parameterized.TestCase):
                 obs["prey_capture_counts"].shape,
                 (wl.min_x, wl.max_x, wl.min_y, wl.max_y),
             ),
-            ((6, 2), (6, 2), (6,), (-0.5, 21.5, -0.5, 14.5)),
+            ((6, 2), (6, 2), (6,), (-0.5, 19.5, -0.5, 13.5)),
         )
 
         min_clearance = float("inf")
@@ -238,7 +238,7 @@ class TestPreyPred6Env(parameterized.TestCase):
         obs, _ = env.reset(seed=7)
         ax, ay = float(obs["agent_pos"][0]), float(obs["agent_pos"][1])
 
-        self.assertTrue(0.6 <= ax <= 20.4 and 0.6 <= ay <= 13.4)
+        self.assertTrue(0.6 <= ax <= 18.4 and 0.6 <= ay <= 12.4)
         if mode == "neutral_corridor":
             in_padded = any(
                 (r.bounds[0] - 0.5) <= ax <= (r.bounds[1] + 0.5)
