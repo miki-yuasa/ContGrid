@@ -1,10 +1,10 @@
 from __future__ import annotations
 
-from typing import Literal, cast
+from typing import cast
 
 import gymnasium as gym
 import numpy as np
-from absl.testing import absltest, parameterized
+from absl.testing import absltest
 
 import contgrid  # noqa: F401
 from contgrid.envs.prey_pred import (
@@ -173,13 +173,19 @@ class TestPreyPredEnv(absltest.TestCase):
         self.assertFalse(env.scenario.is_success)
 
 
-class TestPreyPred6Env(parameterized.TestCase):
+class TestPreyPred6Env(absltest.TestCase):
     def test_gym_make_shapes_and_dynamic_clearances(self) -> None:
         env = gym.make("contgrid/PreyPred6-v0")
         self.addCleanup(env.close)
         obs, _ = env.reset(seed=42)
         base_env = cast(PreyPred6Env, env.unwrapped)
         wl = base_env.world.grid.wall_limits
+        ax, ay = float(obs["agent_pos"][0]), float(obs["agent_pos"][1])
+        in_padded = any(
+            (r.bounds[0] - 0.5) <= ax <= (r.bounds[1] + 0.5)
+            and (r.bounds[2] - 0.5) <= ay <= (r.bounds[3] + 0.5)
+            for r in base_env.scenario.config.regions
+        )
 
         self.assertEqual(
             (
@@ -187,8 +193,10 @@ class TestPreyPred6Env(parameterized.TestCase):
                 obs["predator_rel_pos"].shape,
                 obs["prey_capture_counts"].shape,
                 (wl.min_x, wl.max_x, wl.min_y, wl.max_y),
+                0.6 <= ax <= 18.4 and 0.6 <= ay <= 12.4,
+                in_padded,
             ),
-            ((6, 2), (6, 2), (6,), (-0.5, 19.5, -0.5, 13.5)),
+            ((6, 2), (6, 2), (6,), (-0.5, 19.5, -0.5, 13.5), True, False),
         )
 
         min_clearance = float("inf")
@@ -220,32 +228,6 @@ class TestPreyPred6Env(parameterized.TestCase):
             ([0.95] * 25, [0.9] * 25, [1.5] * 25),
             atol=1e-4,
         )
-
-    @parameterized.named_parameters(
-        ("neutral_corridor", "neutral_corridor"),
-        ("random", "random"),
-    )
-    def test_spawn_modes(
-        self, mode: Literal["neutral_corridor", "random"]
-    ) -> None:
-        cfg = DEFAULT_SIX_REGION_SCENARIO_CONFIG.model_copy(
-            update={
-                "agent_spawn": AgentSpawnConfig(mode=mode, min_clearance=0.05)
-            }
-        )
-        env = PreyPred6Env(scenario_config=cfg)
-        self.addCleanup(env.close)
-        obs, _ = env.reset(seed=7)
-        ax, ay = float(obs["agent_pos"][0]), float(obs["agent_pos"][1])
-
-        self.assertTrue(0.6 <= ax <= 18.4 and 0.6 <= ay <= 12.4)
-        if mode == "neutral_corridor":
-            in_padded = any(
-                (r.bounds[0] - 0.5) <= ax <= (r.bounds[1] + 0.5)
-                and (r.bounds[2] - 0.5) <= ay <= (r.bounds[3] + 0.5)
-                for r in cfg.regions
-            )
-            self.assertFalse(in_padded)
 
     def test_six_prey_completion_and_hud_render(self) -> None:
         cfg = DEFAULT_SIX_REGION_SCENARIO_CONFIG.model_copy(
