@@ -120,7 +120,7 @@ def enforce_bounds_and_clearance(
     q_size: float,
     q_moving: bool,
 ) -> tuple[NDArray[np.float64], NDArray[np.float64]]:
-    """Clamp entities to region boundaries and maintain minimum safety clearance.
+    """Clamp entities to region bounds and enforce minimum safety clearance.
 
     Args:
         reg: Region configuration defining bounds and minimum clearance.
@@ -167,7 +167,7 @@ def _is_in_padded_region(
     cx: float,
     cy: float,
     regions: Sequence[RegionEntityConfig],
-    pad: float = 0.5,
+    pad: float = 0.2,
 ) -> bool:
     """Return whether (cx, cy) lies inside any padded region bounding box."""
     return any(
@@ -201,7 +201,9 @@ def sample_neutral_corridor(
         if regions:
             cx = float(np_random.uniform(2.5, wl.max_x - 3.0))
             cy = float(np_random.uniform(2.5, wl.max_y - 3.0))
-            if _is_in_padded_region(cx, cy, regions):
+            if _is_in_padded_region(
+                cx, cy, regions, pad=max(agent_size, 0.2)
+            ):
                 continue
         elif np_random.uniform() < 0.5:
             cx = float(np_random.uniform(6.0, 8.0))
@@ -214,7 +216,8 @@ def sample_neutral_corridor(
         ):
             return (cx, cy)
     raise RuntimeError(
-        f"Failed to sample a neutral corridor position after {max_attempts} attempts."
+        "Failed to sample a neutral corridor position after "
+        f"{max_attempts} attempts."
     )
 
 
@@ -226,7 +229,7 @@ def sample_random_agent_pos(
     max_attempts: int = 500,
     min_clearance: float = 0.0,
 ) -> Position:
-    """Sample a random collision-free agent position avoiding preys and predators."""
+    """Sample a collision-free agent position avoiding preys and predators."""
     min_x = min_y = 0.5 + agent_size
     max_x = world.grid.width - 1.5 - agent_size
     max_y = world.grid.height - 1.5 - agent_size
@@ -242,7 +245,9 @@ def sample_random_agent_pos(
 
         overlap = False
         for entity in entities:
-            dist = math.hypot(cx - entity.state.pos[0], cy - entity.state.pos[1])
+            dist = math.hypot(
+                cx - entity.state.pos[0], cy - entity.state.pos[1]
+            )
             if dist < (agent_size + entity.size + min_clearance):
                 overlap = True
                 break
@@ -251,7 +256,8 @@ def sample_random_agent_pos(
             return (cx, cy)
 
     raise RuntimeError(
-        f"Failed to sample a collision-free agent position after {max_attempts} attempts."
+        "Failed to sample a collision-free agent position after "
+        f"{max_attempts} attempts."
     )
 
 
@@ -271,11 +277,17 @@ def resolve_agent_spawn_pos(
             )
         case "random":
             return sample_random_agent_pos(
-                world, agent_size, entities, np_random, min_clearance=cfg.min_clearance
+                world,
+                agent_size,
+                entities,
+                np_random,
+                min_clearance=cfg.min_clearance,
             )
         case "fixed":
             if cfg.fixed_pos is None:
-                raise ValueError("fixed_pos must be configured when mode is 'fixed'.")
+                raise ValueError(
+                    "fixed_pos must be configured when mode is 'fixed'."
+                )
             return cfg.fixed_pos
         case _:
             raise ValueError(f"Unknown agent spawn mode: {cfg.mode}")
@@ -285,11 +297,11 @@ def compute_wall_distances(
     agent_pos: NDArray[np.float64],
     wall_bounds: NDArray[np.float64],
 ) -> NDArray[np.float64]:
-    """Calculate distances to blocking walls in cardinal directions [top, right, bottom, left].
+    """Calculate distances to walls in [top, right, bottom, left] order.
 
     Args:
         agent_pos: Current (x, y) position of the agent.
-        wall_bounds: (N, 4) array with [min_x, max_x, min_y, max_y] per wall cell.
+        wall_bounds: (N, 4) array with [min_x, max_x, min_y, max_y] per wall.
 
     Returns:
         1D array of 4 cardinal distances [top, right, bottom, left].
@@ -309,7 +321,9 @@ def compute_wall_distances(
     bot_m = x_al & (w_max_y < ay)
     bot_d = float(np.min(ay - w_max_y[bot_m])) if np.any(bot_m) else np.inf
     right_m = y_al & (w_min_x > ax)
-    right_d = float(np.min(w_min_x[right_m] - ax)) if np.any(right_m) else np.inf
+    right_d = (
+        float(np.min(w_min_x[right_m] - ax)) if np.any(right_m) else np.inf
+    )
     left_m = y_al & (w_max_x < ax)
     left_d = float(np.min(ax - w_max_x[left_m])) if np.any(left_m) else np.inf
 

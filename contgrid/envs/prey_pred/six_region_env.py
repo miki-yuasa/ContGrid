@@ -25,21 +25,20 @@ from .configs import (
 )
 from .env import PreyPredEnv
 
-_DEFAULT_20X14_LAYOUT: list[str] = [
-    "####################",
-    "#                  #",
-    "#                  #",
-    "#                  #",
-    "#                  #",
-    "#                  #",
-    "#                  #",
-    "#                  #",
-    "#                  #",
-    "#                  #",
-    "#                  #",
-    "#                  #",
-    "#                  #",
-    "####################",
+_DEFAULT_18X13_LAYOUT: list[str] = [
+    "##################",
+    "#                #",
+    "#                #",
+    "#                #",
+    "#                #",
+    "#                #",
+    "#                #",
+    "#                #",
+    "#                #",
+    "#                #",
+    "#                #",
+    "#                #",
+    "##################",
 ]
 
 
@@ -67,14 +66,14 @@ def get_default_six_regions() -> list[RegionEntityConfig]:
         ),
         RegionEntityConfig(
             region_id=1,
-            bounds=(7.5, 11.5, 1.5, 5.5),
+            bounds=(6.5, 10.5, 1.5, 5.5),
             prey=EntityPlacementConfig(
                 spawn_pos="center",
                 trajectory=StationaryTrajectoryConfig(),
                 size=0.25,
             ),
             predator=EntityPlacementConfig(
-                spawn_pos=(9.5, 2.2),
+                spawn_pos=(8.5, 2.2),
                 trajectory=CircularOrbitTrajectoryConfig(
                     orbit_center="region_center",
                     radius=1.5,
@@ -87,15 +86,15 @@ def get_default_six_regions() -> list[RegionEntityConfig]:
         ),
         RegionEntityConfig(
             region_id=2,
-            bounds=(1.5, 5.5, 7.5, 11.5),
+            bounds=(1.5, 5.5, 6.5, 10.5),
             prey=EntityPlacementConfig(
-                spawn_pos=(2.0, 8.0),
+                spawn_pos=(2.0, 7.0),
                 trajectory=WaypointPatrolTrajectoryConfig(
                     waypoints=[
-                        (2.0, 8.0),
-                        (5.0, 8.0),
-                        (5.0, 11.0),
-                        (2.0, 11.0),
+                        (2.0, 7.0),
+                        (5.0, 7.0),
+                        (5.0, 10.0),
+                        (2.0, 10.0),
                     ],
                     speed=1.0,
                     loop=True,
@@ -111,14 +110,14 @@ def get_default_six_regions() -> list[RegionEntityConfig]:
         ),
         RegionEntityConfig(
             region_id=3,
-            bounds=(7.5, 11.5, 7.5, 11.5),
+            bounds=(6.5, 10.5, 6.5, 10.5),
             prey=EntityPlacementConfig(
-                spawn_pos=(10.4, 9.5),
+                spawn_pos=(9.4, 8.5),
                 trajectory=StationaryTrajectoryConfig(),
                 size=0.25,
             ),
             predator=EntityPlacementConfig(
-                spawn_pos=(9.5, 8.6),
+                spawn_pos=(8.5, 7.6),
                 trajectory=LissajousTrajectoryConfig(
                     freq_x=1.0,
                     freq_y=2.0,
@@ -133,7 +132,7 @@ def get_default_six_regions() -> list[RegionEntityConfig]:
         ),
         RegionEntityConfig(
             region_id=4,
-            bounds=(13.5, 17.5, 1.5, 5.5),
+            bounds=(11.5, 15.5, 1.5, 5.5),
             prey=EntityPlacementConfig(
                 spawn_pos="center",
                 trajectory=LinearPatrolTrajectoryConfig(
@@ -145,7 +144,7 @@ def get_default_six_regions() -> list[RegionEntityConfig]:
                 size=0.25,
             ),
             predator=EntityPlacementConfig(
-                spawn_pos=(16.45, 3.5),
+                spawn_pos=(14.45, 3.5),
                 trajectory=CircularOrbitTrajectoryConfig(
                     orbit_center="partner_entity",
                     radius=0.95,
@@ -159,7 +158,7 @@ def get_default_six_regions() -> list[RegionEntityConfig]:
         ),
         RegionEntityConfig(
             region_id=5,
-            bounds=(13.5, 17.5, 7.5, 11.5),
+            bounds=(11.5, 15.5, 6.5, 10.5),
             prey=EntityPlacementConfig(
                 spawn_pos="center",
                 trajectory=LinearPatrolTrajectoryConfig(
@@ -186,7 +185,7 @@ def get_default_six_regions() -> list[RegionEntityConfig]:
 
 
 DEFAULT_SIX_REGION_WORLD_CONFIG = WorldConfig(
-    grid=Grid(layout=_DEFAULT_20X14_LAYOUT)
+    grid=Grid(layout=_DEFAULT_18X13_LAYOUT)
 )
 
 DEFAULT_SIX_REGION_SCENARIO_CONFIG = PreyPredScenarioConfig(

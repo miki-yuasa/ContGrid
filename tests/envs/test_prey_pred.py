@@ -182,8 +182,8 @@ class TestPreyPred6Env(absltest.TestCase):
         wl = base_env.world.grid.wall_limits
         ax, ay = float(obs["agent_pos"][0]), float(obs["agent_pos"][1])
         in_padded = any(
-            (r.bounds[0] - 0.5) <= ax <= (r.bounds[1] + 0.5)
-            and (r.bounds[2] - 0.5) <= ay <= (r.bounds[3] + 0.5)
+            (r.bounds[0] - 0.2) <= ax <= (r.bounds[1] + 0.2)
+            and (r.bounds[2] - 0.2) <= ay <= (r.bounds[3] + 0.2)
             for r in base_env.scenario.config.regions
         )
 
@@ -193,10 +193,10 @@ class TestPreyPred6Env(absltest.TestCase):
                 obs["predator_rel_pos"].shape,
                 obs["prey_capture_counts"].shape,
                 (wl.min_x, wl.max_x, wl.min_y, wl.max_y),
-                0.6 <= ax <= 18.4 and 0.6 <= ay <= 12.4,
+                0.6 <= ax <= 16.4 and 0.6 <= ay <= 11.4,
                 in_padded,
             ),
-            ((6, 2), (6, 2), (6,), (-0.5, 19.5, -0.5, 13.5), True, False),
+            ((6, 2), (6, 2), (6,), (-0.5, 17.5, -0.5, 12.5), True, False),
         )
 
         min_clearance = float("inf")
